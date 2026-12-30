@@ -42,5 +42,5 @@ jobs:
             --service-account "pratan-api@$PROJECT.iam.gserviceaccount.com" \
             --set-secrets "DATABASE_URL=DATABASE_URL:latest,JWT_SECRET=JWT_SECRET:latest,MW_API_KEY=MW_API_KEY:latest,WORDNIK_API_KEY=WORDNIK_API_KEY:latest,FIREBASE_SCRYPT_SIGNER_KEY=FIREBASE_SCRYPT_SIGNER_KEY:latest,FIREBASE_SCRYPT_SALT_SEPARATOR=FIREBASE_SCRYPT_SALT_SEPARATOR:latest,FIREBASE_SCRYPT_ROUNDS=FIREBASE_SCRYPT_ROUNDS:latest,FIREBASE_SCRYPT_MEM_COST=FIREBASE_SCRYPT_MEM_COST:latest" \
             --set-env-vars "ALLOWED_ORIGINS=https://pratan.kikudesuyo.workers.dev" \
-            --max-instances 2 --memory 512Mi \
+            --max-instances 1 --memory 512Mi \
             --allow-unauthenticated
