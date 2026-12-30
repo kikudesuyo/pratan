@@ -25,7 +25,14 @@ const WordTest: React.FC = () => {
     );
   }, [words]);
 
+  // 画面は URL を変えずに切り替わるので、ここで先頭へ戻す
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentQuestion, isStart, isShowResult, isshowExplanation]);
+
   const handleStart = () => {
+    // 単語が未登録のときは出題できない
+    if (questions.length === 0) return;
     setIsStart(true);
   };
 
