@@ -3,7 +3,8 @@ import { useNavigate, Link } from "react-router-dom";
 import { PATHS } from "@/utils/constants/Paths";
 import LearningIcon from "@/assets/imgs/leaning-language.jpg";
 import BodyButton from "@/components/Button/BodyButton";
-import { logIn } from "@/services/firebase/auth";
+import { login } from "@/services/api";
+import { toMessage } from "@/services/api/errorMessage";
 import useUserStore from "@/stores/user";
 import fetchWords from "@/features/fetchWords";
 import { useWordsStore } from "@/stores/words";
@@ -17,14 +18,14 @@ const LogIn = () => {
 
   const handleClick = async () => {
     try {
-      const userId = await logIn(email, password);
-      useUserStore.getState().setUserId(userId);
-      const words = await fetchWords(userId);
+      const user = await login(email, password);
+      useUserStore.getState().setUserId(user.id);
+      const words = await fetchWords();
       useWordsStore.getState().setWords(words);
       navigate(PATHS.WORDLIST);
     } catch (e) {
       console.error(e);
-      alert("Failed to login");
+      alert(toMessage(e, "Failed to login"));
     }
   };
 
