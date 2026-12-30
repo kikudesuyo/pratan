@@ -2,6 +2,7 @@ import useUserStore from "@/stores/user";
 import { useWordsStore } from "@/stores/words";
 import { registerWord } from "@/features/registerWord";
 import { addWord as addWordWithZustand } from "@/stores/words";
+import { toMessage } from "@/services/api/errorMessage";
 
 export const addWord = async (spell: string) => {
   const userId = useUserStore.getState().userId;
@@ -14,6 +15,12 @@ export const addWord = async (spell: string) => {
     alert("This word is already in the list");
     throw new Error("This word is already in the list");
   }
-  const word = await registerWord(userId, spell);
-  addWordWithZustand(word);
+  try {
+    const word = await registerWord(spell);
+    addWordWithZustand(word);
+  } catch (e) {
+    console.error(e);
+    alert(toMessage(e, "Failed to add the word"));
+    throw e;
+  }
 };

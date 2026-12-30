@@ -5,7 +5,8 @@ import { NavLink, useLocation } from "react-router-dom";
 import SidebarButton from "@/components/Button/SidebarButton";
 import { PATHS } from "@/utils/constants/Paths";
 import useUserStore from "@/stores/user";
-import { signOut } from "@/services/firebase/auth";
+import { logout } from "@/services/api";
+import { useWordsStore } from "@/stores/words";
 
 import TestIcon from "@/assets/icon/TestIcon";
 import SignOutIcon from "@/assets/icon/SignOutIcon";
@@ -31,7 +32,8 @@ const Sidebar: React.FC = () => {
   };
 
   const handleSignOut = async () => {
-    await signOut();
+    logout();
+    useWordsStore.getState().setWords([]);
     clearUserId();
     closeMenu();
     navigate(PATHS.LANDING);
