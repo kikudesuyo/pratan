@@ -88,7 +88,7 @@ const Sidebar: React.FC = () => {
         <div className=" flex flex-col justify-between">
           <button
             onClick={closeMenu}
-            className="absolute right-0 top-0 p-2 text-white hover:text-gray-300"
+            className="absolute top-0 right-0 p-2 text-white hover:text-gray-300"
           >
             <CrossIcon size="size-12" />
           </button>

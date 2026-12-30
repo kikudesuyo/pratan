@@ -53,7 +53,7 @@ const Questions: React.FC<QuestionProps> = ({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Enter the word"
-          className="w-4/5 rounded-md border border-gray-300 p-2 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+          className="w-4/5 rounded-md border border-gray-300 p-2 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 focus:outline-hidden"
         />
         <WordTestButton label="Submit" func={() => {}} />
       </form>

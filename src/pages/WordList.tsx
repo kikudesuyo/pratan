@@ -29,7 +29,7 @@ const WordList = () => {
             <input
               type="text"
               placeholder="Add a new word..."
-              className="flex w-full appearance-none  rounded-md border border-gray-300 bg-white p-2 focus:border-orange-500 focus:outline-none focus:ring-orange-500"
+              className="flex w-full appearance-none  rounded-md border border-gray-300 bg-white p-2 focus:border-orange-500 focus:ring-orange-500 focus:outline-hidden"
               value={newWordSpell}
               onChange={(e) => setNewWordSpell(e.target.value)}
             />
@@ -45,7 +45,7 @@ const WordList = () => {
           <input
             type="text"
             placeholder="Search for words..."
-            className="w-full appearance-none  rounded-md border border-gray-300 bg-white p-2 focus:border-orange-500 focus:outline-none focus:ring-orange-500"
+            className="w-full appearance-none  rounded-md border border-gray-300 bg-white p-2 focus:border-orange-500 focus:ring-orange-500 focus:outline-hidden"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -64,7 +64,7 @@ const WordList = () => {
       {words.length > 0 && (
         <div className="flex justify-center">
           <button
-            className="mt-8 rounded-2xl bg-orange-500 p-4 text-center text-lg font-bold text-white shadow-md transition duration-300 hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-600 focus:ring-offset-2"
+            className="mt-8 rounded-2xl bg-orange-500 p-4 text-center text-lg font-bold text-white shadow-md transition duration-300 hover:bg-orange-600 focus:ring-2 focus:ring-orange-600 focus:ring-offset-2 focus:outline-hidden"
             onClick={() => navigate(PATHS.WORDTEST)}
           >
             Start Word Test
