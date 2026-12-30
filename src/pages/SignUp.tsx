@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import BodyButton from "@/components/Button/BodyButton";
 import { PATHS } from "@/utils/constants/Paths";
 import signUp from "@/features/signUp";
+import { toMessage } from "@/services/api/errorMessage";
 import useUserStore from "@/stores/user";
 import fetchWords from "@/features/fetchWords";
 import { useWordsStore } from "@/stores/words";
@@ -19,12 +20,12 @@ const SignUp = () => {
     try {
       const userId = await signUp(email, password);
       useUserStore.getState().setUserId(userId);
-      const words = await fetchWords(userId);
+      const words = await fetchWords();
       useWordsStore.getState().setWords(words);
       navigate(PATHS.WORDLIST);
     } catch (e) {
       console.error(e);
-      alert("Failed to signup");
+      alert(toMessage(e, "Failed to signup"));
     }
   };
 
