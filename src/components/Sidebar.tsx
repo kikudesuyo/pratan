@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { slide as Menu } from "react-burger-menu";
 import { NavLink, useLocation } from "react-router-dom";
@@ -19,9 +19,12 @@ const Sidebar: React.FC = () => {
   const location = useLocation();
   const clearUserId = useUserStore((state) => state.clearUserId);
 
-  useEffect(() => {
+  // ページを移動したらメニューを閉じる (描画中に state を合わせる)
+  const [prevLocation, setPrevLocation] = useState(location);
+  if (location !== prevLocation) {
+    setPrevLocation(location);
     setIsOpen(false);
-  }, [location]);
+  }
 
   const handleStateChange = (state: { isOpen: boolean }) => {
     setIsOpen(state.isOpen);

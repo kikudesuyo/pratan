@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Questions from "@/components/WordTest/Questions";
 import Result from "@/components/WordTest/Result";
 import StartScreen from "@/components/WordTest/StartScreen";
@@ -12,18 +12,16 @@ const WordTest: React.FC = () => {
   const [isShowResult, setIsShowResult] = useState(false);
   const [isshowExplanation, setIsShowExplanation] = useState(false);
   const [score, setScore] = useState(0);
-  const [questions, setQuestionns] = useState<Question[]>([]);
   const words = useWordsStore.getState().words;
-
-  useEffect(() => {
-    setQuestionns(
+  const questions: Question[] = useMemo(
+    () =>
       words.map((word) => ({
         spell: word.spell,
         definition: word.definitions[0],
         example: word.example,
-      }))
-    );
-  }, [words]);
+      })),
+    [words]
+  );
 
   // 画面は URL を変えずに切り替わるので、ここで先頭へ戻す
   useEffect(() => {
