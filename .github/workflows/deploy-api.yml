@@ -41,6 +41,6 @@ jobs:
             --project "$PROJECT" --region "$REGION" \
             --service-account "pratan-api@$PROJECT.iam.gserviceaccount.com" \
             --set-secrets "DATABASE_URL=DATABASE_URL:latest,JWT_SECRET=JWT_SECRET:latest,MW_API_KEY=MW_API_KEY:latest,WORDNIK_API_KEY=WORDNIK_API_KEY:latest" \
-            --set-env-vars "ALLOWED_ORIGINS=https://pratan.kikudesuyo.workers.dev" \
+            --set-env-vars "^@^ALLOWED_ORIGINS=https://pratan.kikudesuyo.workers.dev,https://pratan.kikudesuyo.dev" \
             --max-instances 1 --memory 512Mi \
             --allow-unauthenticated
