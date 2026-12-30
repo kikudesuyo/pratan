@@ -14,11 +14,13 @@ Pratan is a new web application that combines English vocabulary learning with d
 
 ### Tech Stack
 
-[![My Skills](https://skillicons.dev/icons?i=react,ts,vite,tailwind,firebase)](https://skillicons.dev)
+[![My Skills](https://skillicons.dev/icons?i=react,ts,vite,tailwind,cloudflare,gcp,postgres)](https://skillicons.dev)
 
 - React + TypeScript + Vite
 - Tailwind CSS
-- Firebase (App Hosting, Authentication, Firestore Database)
+- Cloudflare Workers (static assets)
+- API: Hono on Cloud Run (`api/`)
+- Neon (PostgreSQL)
 
 ### Installation and Setup
 
@@ -52,11 +54,13 @@ Pratan は、英単語と辞書の機能を兼ね揃えた新しい Web アプ�
 
 ### 技術スタック
 
-[![My Skills](https://skillicons.dev/icons?i=react,ts,vite,tailwind,firebase)](https://skillicons.dev)
+[![My Skills](https://skillicons.dev/icons?i=react,ts,vite,tailwind,cloudflare,gcp,postgres)](https://skillicons.dev)
 
 - React + TypeScript + Vite
 - Tailwind CSS
-- Firebase (App Hosting, Authentication, Firestore Database)
+- Cloudflare Workers (静的配信)
+- API: Cloud Run 上の Hono (`api/`)
+- Neon (PostgreSQL)
 
 ### インストールと設定
 
