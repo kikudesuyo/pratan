@@ -1,6 +1,5 @@
 import { useWordsStore } from "@/stores/words";
-import { Word } from "@/utils/types";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 
 const WordDetail = () => {
@@ -8,11 +7,7 @@ const WordDetail = () => {
     useState<(typeof modes)[number]["id"]>("definitions");
   const { spell } = useParams();
   const words = useWordsStore.getState().words;
-  const [word, setWord] = useState<Word>();
-
-  useEffect(() => {
-    setWord(words.find((w) => w.spell === spell));
-  }, [spell, words]);
+  const word = words.find((w) => w.spell === spell);
 
   const modes = [
     { id: "definitions", label: "Definition" },
