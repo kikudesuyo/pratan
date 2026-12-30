@@ -1,0 +1,7 @@
+{
+  "name": "migrate-from-firebase",
+  "private": true,
+  "type": "module",
+  "description": "Temporary one-off migration (Firebase -> Neon). Delete after use.",
+  "dependencies": { "pg": "^8.13.0" }
+}
