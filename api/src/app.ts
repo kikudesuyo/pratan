@@ -4,7 +4,7 @@ import { sign, verify } from "hono/jwt";
 import type { Config } from "./config.js";
 import type { Sql } from "./db.js";
 import type { Dictionary, Word } from "./dictionary.js";
-import { hashPassword, verifyFirebasePassword, verifyPassword } from "./password.js";
+import { hashPassword, verifyPassword } from "./password.js";
 
 type Deps = { cfg: Config; sql: Sql; dictionary: Dictionary };
 type Env = { Variables: { userId: string } };
@@ -60,22 +60,14 @@ export const createApp = ({ cfg, sql, dictionary }: Deps) => {
     const creds = await readCreds(c);
     if (!creds) return c.json({ error: "invalid_credentials" }, 401);
     const [user] = await sql<
-      { id: string; email: string; password_hash: string | null; legacy_hash: string | null; legacy_salt: string | null }[]
-    >`SELECT id, email, password_hash, legacy_hash, legacy_salt FROM users WHERE email = ${creds.email}`;
+      { id: string; email: string; password_hash: string | null }[]
+    >`SELECT id, email, password_hash FROM users WHERE email = ${creds.email}`;
     if (!user) return c.json({ error: "invalid_credentials" }, 401);
 
-    if (user.password_hash) {
-      if (!(await verifyPassword(creds.password, user.password_hash))) {
-        return c.json({ error: "invalid_credentials" }, 401);
-      }
-    } else {
-      if (!cfg.firebaseScrypt || !user.legacy_hash || !user.legacy_salt) {
-        return c.json({ error: "password_reset_required" }, 401);
-      }
-      const ok = await verifyFirebasePassword(creds.password, user.legacy_salt, user.legacy_hash, cfg.firebaseScrypt);
-      if (!ok) return c.json({ error: "invalid_credentials" }, 401);
-      const newHash = await hashPassword(creds.password);
-      await sql`UPDATE users SET password_hash = ${newHash}, legacy_hash = NULL, legacy_salt = NULL WHERE id = ${user.id}`;
+    // Accounts migrated from Firebase have no new-format password until it is set again
+    if (!user.password_hash) return c.json({ error: "password_reset_required" }, 401);
+    if (!(await verifyPassword(creds.password, user.password_hash))) {
+      return c.json({ error: "invalid_credentials" }, 401);
     }
     return c.json({ token: await issueToken(user.id, user.email), user: { id: user.id, email: user.email } });
   });
