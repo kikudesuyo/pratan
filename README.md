@@ -75,6 +75,7 @@ npm run dev            # http://localhost:5173
 | `JWT_SECRET` | トークンの署名鍵。ローカル用の任意の値 (必須) |
 | `MW_API_KEY` | Merriam-Webster の API キー |
 | `WORDNIK_API_KEY` | Wordnik の API キー |
+| `FIREBASE_SCRYPT_SIGNER_KEY` など 4 つ | Firebase から移行したアカウントの旧パスワード照合用 (任意。[api/README.md](api/README.md) を参照) |
 | `ALLOWED_ORIGINS` | 許可するオリジン (カンマ区切り)。ローカルでは `http://localhost:5173` |
 
 ```sh

@@ -4,11 +4,12 @@ import { createApp } from "../src/app.js";
 import type { Config } from "../src/config.js";
 import { createDb } from "../src/db.js";
 import { createDictionary } from "../src/dictionary.js";
-import { hashPassword, verifyPassword } from "../src/password.js";
+import { firebaseScryptHash, hashPassword, verifyFirebasePassword, verifyPassword } from "../src/password.js";
 
 const DATABASE_URL = process.env.TEST_DATABASE_URL;
 if (!DATABASE_URL) throw new Error("TEST_DATABASE_URL (a Neon test branch) is required");
 
+const fb = { signerKey: "superlongkey", saltSeparator: "separator", rounds: 1, memCost: 1 };
 const baseCfg: Config = {
   databaseUrl: DATABASE_URL,
   jwtSecret: "test-secret",
@@ -17,6 +18,7 @@ const baseCfg: Config = {
   allowedOrigins: ["https://app.example.com"],
   mwBaseUrl: "https://mw.test",
   wordnikBaseUrl: "https://wn.test",
+  firebaseScrypt: fb,
 };
 
 const sql = createDb(DATABASE_URL);
@@ -106,11 +108,50 @@ describe("auth", () => {
   });
 });
 
-describe("accounts migrated from Firebase", () => {
-  it("returns password_reset_required until a new password is set", async () => {
+describe("legacy firebase accounts", () => {
+  // github.com/firebase/scrypt の README にある公開テスト値
+  it("matches the published firebase/scrypt vector", async () => {
+    const p = {
+      signerKey: "jxspr8Ki0RYycVU8zykbdLGjFQ3McFUH0uiiTvC8pVMXAn210wjLNmdZJzxUECKbm0QsEmYUSDzZvpjeJ9WmXA==",
+      saltSeparator: "Bw==",
+      rounds: 8,
+      memCost: 14,
+    };
+    const hash = "lSrfV15cpx95/sZS2W9c9Kp6i/LVgQNDNC/qzrCnh1SAyZvqmZqAjTdn3aoItz+VHjoZilo78198JAdRuid5lQ==";
+    expect(await firebaseScryptHash("user1password", "42xEC+ixf3L2lw==", p)).toBe(hash);
+    expect(await verifyFirebasePassword("user1password", "42xEC+ixf3L2lw==", hash, p)).toBe(true);
+    expect(await verifyFirebasePassword("user2password", "42xEC+ixf3L2lw==", hash, p)).toBe(false);
+  });
+  it("round trip with a realistic parameter set", async () => {
+    const p = { signerKey: Buffer.from("k".repeat(64)).toString("base64"), saltSeparator: Buffer.from("Bw==", "base64").toString("base64"), rounds: 8, memCost: 14 };
+    const salt = Buffer.from("saltsaltsalt").toString("base64");
+    const h = await firebaseScryptHash("hunter2hunter2", salt, p);
+    expect(await verifyFirebasePassword("hunter2hunter2", salt, h, p)).toBe(true);
+    expect(await verifyFirebasePassword("hunter2hunter3", salt, h, p)).toBe(false);
+  });
+  const insertLegacy = async (e: string, pw: string) => {
+    const salt = Buffer.from("legacysalt").toString("base64");
+    const hash = await firebaseScryptHash(pw, salt, fb);
+    await sql`INSERT INTO users (email, legacy_hash, legacy_salt, firebase_uid) VALUES (${e}, ${hash}, ${salt}, ${"uid-" + e})`;
+  };
+  it("logs in and upgrades the hash", async () => {
     const e = email("legacy");
-    await sql`INSERT INTO users (email, legacy_hash, legacy_salt, firebase_uid) VALUES (${e}, ${"x"}, ${"y"}, ${"uid-" + e})`;
+    await insertLegacy(e, "oldpassword1");
+    expect((await post("/auth/login", { email: e, password: "wrongpass99" })).status).toBe(401);
     const res = await post("/auth/login", { email: e, password: "oldpassword1" });
+    expect(res.status).toBe(200);
+    const [u] = await sql`SELECT password_hash, legacy_hash, legacy_salt FROM users WHERE email = ${e}`;
+    expect(u!.password_hash).toMatch(/^scrypt\$/);
+    expect(u!.legacy_hash).toBeNull();
+    expect(u!.legacy_salt).toBeNull();
+    expect((await post("/auth/login", { email: e, password: "oldpassword1" })).status).toBe(200);
+  });
+  it("returns password_reset_required when firebase params are not configured", async () => {
+    const e = email("legacy2");
+    await insertLegacy(e, "oldpassword1");
+    app = makeApp({ ...baseCfg, firebaseScrypt: null });
+    const res = await post("/auth/login", { email: e, password: "oldpassword1" });
+    app = makeApp();
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ error: "password_reset_required" });
   });

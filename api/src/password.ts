@@ -1,4 +1,5 @@
 import {
+  createCipheriv,
   randomBytes,
   scrypt as scryptCb,
   timingSafeEqual,
@@ -39,4 +40,42 @@ export const verifyPassword = async (password: string, stored: string): Promise<
     maxmem: 256 * 1024 * 1024,
   });
   return key.length === expected.length && timingSafeEqual(key, expected);
+};
+
+// Accepts both standard and URL-safe base64 (CLI export vs Admin SDK export)
+const b64 = (s: string) => Buffer.from(s.replace(/-/g, "+").replace(/_/g, "/"), "base64");
+
+export type FirebaseScryptParams = {
+  signerKey: string;
+  saltSeparator: string;
+  rounds: number;
+  memCost: number;
+};
+
+/** Firebase modified scrypt (same as github.com/firebase/scrypt, firebase-scrypt npm). */
+export const firebaseScryptHash = async (
+  password: string,
+  salt: string,
+  p: FirebaseScryptParams
+): Promise<string> => {
+  const bSalt = Buffer.concat([b64(salt), b64(p.saltSeparator)]);
+  const derived = await scrypt(password, bSalt, 32, {
+    N: 2 ** p.memCost,
+    r: p.rounds,
+    p: 1,
+    maxmem: 512 * 1024 * 1024,
+  });
+  const cipher = createCipheriv("aes-256-ctr", derived, Buffer.alloc(16, 0));
+  return Buffer.concat([cipher.update(b64(p.signerKey)), cipher.final()]).toString("base64");
+};
+
+export const verifyFirebasePassword = async (
+  password: string,
+  salt: string,
+  hash: string,
+  p: FirebaseScryptParams
+): Promise<boolean> => {
+  const generated = b64(await firebaseScryptHash(password, salt, p));
+  const known = b64(hash);
+  return generated.length === known.length && timingSafeEqual(generated, known);
 };
