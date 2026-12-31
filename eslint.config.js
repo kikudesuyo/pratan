@@ -11,8 +11,13 @@ export default tseslint.config(
   js.configs.recommended,
   tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
-  tailwindcss.configs["flat/recommended"],
+  tailwindcss.configs.recommended,
   prettier,
+  {
+    settings: {
+      tailwindcss: { cssConfigPath: "./src/assets/styles/index.css" },
+    },
+  },
   {
     files: ["**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },

@@ -21,7 +21,7 @@ const WordDetail = () => {
         {word && word.spell}
       </h1>
       <div className="mb-6 flex justify-center">
-        <div className="inline-flex rounded-md shadow-sm" role="group">
+        <div className="inline-flex rounded-md shadow-xs" role="group">
           {modes.map(({ id, label }) => (
             <button
               key={id}
@@ -40,7 +40,7 @@ const WordDetail = () => {
           ))}
         </div>
       </div>
-      <div className="min-h-[200px] rounded border border-gray-200 bg-gray-50 p-4 text-lg">
+      <div className="min-h-50 rounded-sm border border-gray-200 bg-gray-50 p-4 text-lg">
         {word &&
           currentMode === "definitions" &&
           word.definitions.map((def, idx) => <p key={idx}>{def}.</p>)}

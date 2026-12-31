@@ -1,5 +1,4 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import "@/assets/styles/destyle.css";
 
 import Landing from "@/pages/Landing";
 import WordList from "@/pages/WordList";
